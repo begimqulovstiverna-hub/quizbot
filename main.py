@@ -41,7 +41,7 @@ class QuizPayload(BaseModel):
     question: str = Field(max_length=280)
     options: list[str] = Field(min_length=4, max_length=4)
     correct_index: int = Field(ge=0, le=3)
-    explanation: str = Field(max_length=195)
+    explanation: str = Field(max_length=500)
 
 
 @dataclass
@@ -124,7 +124,7 @@ async def build_quiz_with_gemini(question: str) -> QuizItem | None:
             return None
         return QuizItem(
             question=payload.question.strip()[:290] or question[:290],
-            options=options,
+	    options=[o.strip()[:95] for o in payload.options[:4]],
             correct_index=payload.correct_index,
             explanation=payload.explanation.strip()[:195],
         )
